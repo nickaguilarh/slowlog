@@ -47,6 +47,8 @@ fn text_report_is_fully_english_or_fully_spanish_and_english_is_the_default() {
     // Sin --lang ni SLOWLOG_LANG: inglés.
     let (en, _, code) = run(&["--no-tui", "--limit", "2", path], None);
     assert_eq!(code, 0);
+    // La ruta del log (p. ej. `C:\Users\…` en Windows) no es texto de la interfaz: no cuenta como palabra.
+    let en = en.replace(path, "<log>");
     let w = words(&en);
     for expected in [
         "Summary",
@@ -81,6 +83,7 @@ fn text_report_is_fully_english_or_fully_spanish_and_english_is_the_default() {
         );
     }
     let (es, _, _) = run(&["--no-tui", "--limit", "2", "--lang", "es", path], None);
+    let es = es.replace(path, "<log>");
     let w = words(&es);
     for expected in [
         "Resumen",
