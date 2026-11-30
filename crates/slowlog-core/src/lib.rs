@@ -6,5 +6,7 @@ pub mod format;
 pub mod i18n;
 pub mod intern;
 pub mod parser;
+pub mod reader;
 pub mod store;
+pub mod synth;
 pub mod timeutil;
