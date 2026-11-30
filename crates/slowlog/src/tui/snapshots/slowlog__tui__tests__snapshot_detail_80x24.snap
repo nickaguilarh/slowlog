@@ -1,0 +1,28 @@
+---
+source: crates/slowlog/src/tui/tests.rs
+expression: "render(&mut app, 80, 24)"
+---
+ slowlog  Resumen  Profile  Detalle  Tiempo  Comparar              Pesos ON ×20
+Filtros: ninguno │ Orden: Query_time:sum │ 0 ms
+REPLACE cache_12
+Cantidad 40 [2 registradas] (0.1%)   Respuesta 3.74s (9.3% de la carga)
+Rango 2026-11-18 11:15:12 → 2026-11-18 11:25:55 UTC   QPS 0.06   Conc. 0.01x
+Fingerprint
+replace into cache_12 (k, v) values(?+)
+2 cols
+
+Atributo                total     mín     máx    prom     95%    desv mediana
+Query_time              3.74s   316µs 186.5ms  93.4ms 186.5ms  93.1ms   316µs
+Lock_time                40µs     1µs     1µs     1µs     1µs       0     1µs
+Rows_sent               2,420      13     108   60.50     108   47.50      13
+Rows_examined          12.10k     300     305  302.50     305    2.50     300
+Rows_affected               0       0       0       0       0       0       0
+Bytes_sent            283.59k   1.52k  12.66k   7.09k  12.66k   5.57k   1.52k
+InnoDB_IO_r_bytes       8.19M  98.30k 311.30k 204.80k 311.30k 106.50k  98.30k
+InnoDB_IO_r_ops           500       6      19   12.50      19    6.50       6
+InnoDB_IO_r_wait      142.8ms    85µs   7.1ms   3.6ms   7.1ms   3.5ms    85µs
+InnoDB_pages_distinc   16.22k     264     547  405.50     547  141.50     264
+InnoDB_queue_wait           0       0       0       0       0       0       0
+InnoDB_rec_lock_wait        0       0       0       0       0       0       0
+Merge_passes                0       0       0       0       0       0       0
+↑↓ mover  ←→ clase  Enter copiar todo  y copiar EXPLAIN  Esc volver  ? ayuda

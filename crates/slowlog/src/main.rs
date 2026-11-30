@@ -1,5 +1,6 @@
 mod cli;
 mod text;
+mod tui;
 
 use std::io::IsTerminal;
 use std::process::ExitCode;
@@ -34,16 +35,43 @@ fn main() -> ExitCode {
         }
         files.push("-".into());
     }
-    if !cli.no_tui {
+    if !cli.no_tui && !std::io::stdout().is_terminal() {
         eprintln!(
             "{}",
             i18n::t(
-                "error: la interfaz interactiva aún no está disponible; usa --no-tui",
-                "error: the interactive UI is not available yet; use --no-tui"
+                "error: no hay terminal interactiva; usa --no-tui para la salida de texto",
+                "error: no interactive terminal; use --no-tui for the text output"
             )
         );
         return ExitCode::from(text::EXIT_USAGE);
     }
     let sources: Vec<Source> = files.iter().map(|f| Source::from_arg(f)).collect();
-    ExitCode::from(text::run(&cli, &sources))
+    if cli.no_tui {
+        return ExitCode::from(text::run(&cli, &sources));
+    }
+    let launch = tui::Launch {
+        sources,
+        settings: cli.settings(),
+        order: cli.order_by.clone(),
+        json_path: cli.json.clone(),
+        show_id: cli.show_id,
+    };
+    match tui::run(launch) {
+        tui::Outcome::Done => ExitCode::SUCCESS,
+        tui::Outcome::Empty => {
+            eprintln!(
+                "{}",
+                i18n::t(
+                    "No hay entradas de slow log (revisa el formato del archivo y los filtros).",
+                    "No slow log entries (check the file format and the filters)."
+                )
+            );
+            ExitCode::from(text::EXIT_EMPTY)
+        }
+        tui::Outcome::Interrupted => ExitCode::from(text::EXIT_INTERRUPTED),
+        tui::Outcome::Failed(message) => {
+            eprintln!("error: {message}");
+            ExitCode::from(text::EXIT_USAGE)
+        }
+    }
 }

@@ -1,0 +1,34 @@
+---
+source: crates/slowlog/src/tui/tests.rs
+expression: "render(&mut app, 120, 30)"
+---
+ slowlog  Resumen  Profile  Detalle  Tiempo  Comparar                                           Pesos ON (sin muestreo)
+Filtros: ninguno │ Orden: Query_time:sum │ 0 ms
+ 412 clases · 1,500 consultas · 2.01s de tiempo total
+ Pos  ▼Respuesta % carga               Llamadas     T/llam     V/M Item                        Detalle
+   1     186.9ms   9.3% █░░░░░░░░░░░          2     93.4ms    0.09 REPLACE cache_12            2 cols
+   2     159.9ms   7.9% █░░░░░░░░░░░        119      1.3ms    0.01 SELECT tags                 select 1 col · where id,
+   3     136.1ms   6.8% █░░░░░░░░░░░          3     45.4ms    0.09 SELECT t33                  select 1 col · where k ·
+   4     120.0ms   6.0% █░░░░░░░░░░░         85      1.4ms    0.01 UPDATE stock                set qty · where sku
+   5     118.9ms   5.9% █░░░░░░░░░░░        114      1.0ms    0.00 SELECT dual                 select 3 cols · where n
+   6     112.9ms   5.6% █░░░░░░░░░░░        106      1.1ms    0.00 SELECT accounts             select 1 col · where emai
+   7     103.6ms   5.1% █░░░░░░░░░░░         97      1.1ms    0.00 SELECT events               select * · where ts · ord
+   8     102.2ms   5.1% █░░░░░░░░░░░        102      1.0ms    0.00 SELECT users                select * · where id
+   9      73.6ms   3.7% ░░░░░░░░░░░░          3     24.5ms    0.05 SELECT posts_18             select 2 cols · where aut
+  10      39.9ms   2.0% ░░░░░░░░░░░░          7      5.7ms    0.02 SELECT posts_2              select 2 cols · where aut
+  11      25.1ms   1.2% ░░░░░░░░░░░░          3      8.4ms    0.00 REPLACE cache_29            2 cols
+  12      21.5ms   1.1% ░░░░░░░░░░░░          3      7.2ms    0.01 SELECT orders_15 customers  select 2 cols · 1 join ·
+  13      16.7ms   0.8% ░░░░░░░░░░░░          5      3.3ms    0.01 SELECT posts_29             select 2 cols · where aut
+  14      16.6ms   0.8% ░░░░░░░░░░░░          5      3.3ms    0.00 REPLACE cache_54            2 cols
+  15      15.5ms   0.8% ░░░░░░░░░░░░          1     15.5ms    0.00 INSERT log_5                3 cols
+  16      13.0ms   0.6% ░░░░░░░░░░░░          4      3.3ms    0.00 INSERT log_4                3 cols
+  17      11.0ms   0.5% ░░░░░░░░░░░░          2      5.5ms    0.00 DELETE sessions_4           where expires
+  18       9.7ms   0.5% ░░░░░░░░░░░░          3      3.2ms    0.00 SELECT orders_31 customers  select 2 cols · 1 join ·
+  19       9.5ms   0.5% ░░░░░░░░░░░░          4      2.4ms    0.00 SELECT payments_47          select 1 col · where user
+  20       9.5ms   0.5% ░░░░░░░░░░░░          4      2.4ms    0.00 SELECT posts_34             select 2 cols · where aut
+  21       8.4ms   0.4% ░░░░░░░░░░░░          3      2.8ms    0.00 SELECT payments_10          select 1 col · where user
+  22       8.3ms   0.4% ░░░░░░░░░░░░          1      8.3ms    0.00 SELECT posts_15             select 2 cols · where aut
+ Fingerprint de la fila seleccionada ───────────────────────────────────────────────────────────────────────────────────
+replace into cache_12 (k, v) values(?+)
+
+Enter detalle  o orden  f filtro  / buscar  w pesos  L idioma  ? ayuda  q salir

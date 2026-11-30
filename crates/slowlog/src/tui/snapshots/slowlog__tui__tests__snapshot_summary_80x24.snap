@@ -1,0 +1,28 @@
+---
+source: crates/slowlog/src/tui/tests.rs
+expression: "render(&mut app, 80, 24)"
+---
+ slowlog  Resumen  Profile  Detalle  Tiempo  Comparar              Pesos ON ×20
+Filtros: ninguno │ Orden: Query_time:sum │ 0 ms
+30,000 consultas (est., 1,500 registradas)   Únicas: 412
+QPS: 19.54   Concurrencia: 0.03x   Tiempo total: 40.26s
+Rango: 2026-11-18 11:06:42 → 2026-11-18 11:32:17 UTC
+Archivos: slow.log
+! Log muestreado (rate limit 20): entradas más rápidas que 0.5 s cuentan ×20.
+Totales estimados (1,500 entradas registradas)
+Atributo                total     mín     máx    prom     95%    desv mediana
+Query_time             40.26s   300µs 186.5ms   1.3ms   3.6ms   6.5ms   539µs
+Lock_time               1.10s       0   6.2ms    37µs   171µs   245µs     1µs
+Rows_sent               3.67M       0     299  122.17     270   83.19     110
+Rows_examined           3.50G       0   1.99M 116.61k   1.13M 379.15k     283
+Rows_affected          45.94k       0      19    1.53      14    4.27       0
+Bytes_sent            419.44M       0  35.04k  14.32k  31.64k   9.75k  12.89k
+InnoDB_IO_r_bytes     105.83G       0  65.40M   3.53M  32.37M  11.43M 180.22k
+InnoDB_IO_r_ops         6.46M       0   3,992  215.32   1,976  697.72      11
+InnoDB_IO_r_wait        8.60s       0  17.1ms   287µs   959µs   787µs   138µs
+InnoDB_pages_distinct  29.72M       0   1,999  990.77   1,891  577.69     980
+InnoDB_queue_wait           0       0       0       0       0       0       0
+InnoDB_rec_lock_wait  535.8ms       0   3.1ms    18µs    85µs   123µs       0
+Merge_passes                0       0       0       0       0       0       0
+Tmp_disk_tables             0       0       0       0       0       0       0
+↑↓ más atributos  Tab vista  o orden  f filtro  w pesos  L idioma  ? ayuda
