@@ -1,0 +1,17 @@
+---
+source: crates/slowlog-core/tests/labels.rs
+expression: "lines.join(\"\\n\")"
+---
+SELECT users         0x831AD2FB940FC23C  <-  select * from users where id = ?
+SELECT shop.orders customers 0x566A4EB0FD82E673  <-  select a.id from shop.orders a join customers c on c.id = a.customer_id where c.email = ?
+INSERT log_5         0x0AAD46CEA2E4AE93  <-  insert into log_5 (a,b) values(?+)
+UPDATE stock         0xF660239C6E43684D  <-  update stock set qty = qty - ? where sku = ?
+DELETE sessions      0xA178670C4886DF69  <-  delete from `sessions` where expires < ?
+REPLACE cache        0xA1A63189C6578EB9  <-  replace into cache (k, v) values(?+)
+SELECT a b c         0xEDD162779D235834  <-  select ? from a join b join c join d join e
+USE                  0x6C099B0B73EA7633  <-  use ?
+COMMIT               0x813031B8BBC3B329  <-  commit
+SET                  0x3AEAAD0E15D725B5  <-  set autocommit=?
+SELECT t1            0x1FBD2803A00D092F  <-  select `t1`.x from `t1` where n not in(?+) limit ?
+TRUNCATE audit.events 0x808440407EC0F0AF  <-  truncate table audit.events
+SELECT dual          0x7B321C64B690F933  <-  select ? from dual

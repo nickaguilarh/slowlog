@@ -1,2 +1,7 @@
 //! Núcleo de `slowlog`: independiente de la TUI.
 
+pub mod fingerprint;
+pub mod format;
+pub mod i18n;
+pub mod intern;
+pub mod timeutil;
