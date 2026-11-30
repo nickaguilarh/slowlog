@@ -1,0 +1,41 @@
+name: semgrep
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 4 * * 1" # lunes, para recoger reglas nuevas
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    name: semgrep
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # subir SARIF a Code scanning
+    container:
+      image: semgrep/semgrep:latest
+    steps:
+      - uses: actions/checkout@v4
+      # Reglas públicas del registro (sin cuenta ni token) y telemetría desactivada.
+      - name: Semgrep scan
+        run: >
+          semgrep scan
+          --config p/rust
+          --config p/security-audit
+          --config p/secrets
+          --config p/github-actions
+          --metrics=off
+          --error
+          --sarif --output semgrep.sarif
+          crates .github
+      - name: Upload SARIF
+        if: always() && hashFiles('semgrep.sarif') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
