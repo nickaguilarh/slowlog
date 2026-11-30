@@ -1,0 +1,17 @@
+/usr/sbin/mariadbd, Version: 10.6.16-MariaDB-log (MariaDB Server). started with:
+Tcp port: 3306  Unix socket: /run/mysqld/mysqld.sock
+Time		    Id Command	Argument
+# Time: 240501 10:00:00
+# User@Host: web[web] @ localhost [127.0.0.1]
+# Thread_id: 7  Schema: blog  QC_hit: No
+# Query_time: 0.500000  Lock_time: 0.000050  Rows_sent: 10  Rows_examined: 5000  Rows_affected: 0
+# Full_scan: Yes  Full_join: No  Tmp_table: Yes  Tmp_table_on_disk: No
+# Filesort: Yes  Filesort_on_disk: No  Merge_passes: 0  Priority_queue: No
+SET timestamp=1714557600;
+select title from posts order by created_at desc limit 10;
+# User@Host: web[web] @ localhost [127.0.0.1]
+# Thread_id: 8  Schema: blog  QC_hit: No
+# Query_time: 0.250000  Lock_time: 0.000050  Rows_sent: 10  Rows_examined: 100  Rows_affected: 0
+# Full_scan: No  Full_join: No  Tmp_table: No  Tmp_table_on_disk: No
+SET timestamp=1714557601;
+select title from posts order by created_at desc limit 20, 10;

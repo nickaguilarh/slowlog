@@ -1,0 +1,27 @@
+/usr/sbin/mysqld, Version: 5.7.44-log (MySQL Community Server (GPL)). started with:
+Tcp port: 3306  Unix socket: /var/run/mysqld/mysqld.sock
+Time                 Id Command    Argument
+# Time: 240501 10:00:00
+# User@Host: app[app] @ web01 [10.0.0.5]  Id:    11
+# Query_time: 1.250000  Lock_time: 0.000100  Rows_sent: 2  Rows_examined: 250000
+use shop;
+SET timestamp=1714557600;
+SELECT *
+  FROM orders
+ WHERE customer_id = 42
+   AND status IN ('a','b');
+# Time: 240501 10:00:05
+# User@Host: app[app] @ web01 [10.0.0.5]  Id:    12
+# Query_time: 0.300000  Lock_time: 0.000000  Rows_sent: 1  Rows_examined: 1
+SET timestamp=1714557605;
+use shop;
+select * from orders where customer_id = 7 and status in ('x');
+# Time: 240501 10:00:09
+# User@Host: root[root] @ localhost []  Id:    13
+# Query_time: 0.100000  Lock_time: 0.000000  Rows_sent: 0  Rows_examined: 0
+SET timestamp=1714557609;
+# Time: 240501 10:00:10
+# User@Host: root[root] @  []  Id:    14
+# Query_time: 2.000000  Lock_time: 0.500000  Rows_sent: 0  Rows_examined: 0  Rows_affected: 3
+SET timestamp=1714557610;
+update stock set qty = qty - 1 where id = 9;
