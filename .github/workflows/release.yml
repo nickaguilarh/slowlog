@@ -1,0 +1,131 @@
+name: release
+
+# 1) release-please mantiene abierto un PR "chore(main): release X.Y.Z" con el CHANGELOG y la versión nueva.
+# 2) Al fusionar ese PR crea el tag vX.Y.Z y el GitHub Release.
+# 3) En ese mismo run se compila el binario para cada plataforma y se adjunta al Release con sus SHA256.
+# Ver docs/RELEASING.md.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag existente (vX.Y.Z) al que volver a compilar y adjuntar los binarios"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  release-please:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.rp.outputs.release_created }}
+      tag_name: ${{ steps.rp.outputs.tag_name }}
+    steps:
+      - id: rp
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  # Resuelve el tag a publicar: el que acaba de crear release-please o el pasado a mano.
+  plan:
+    needs: [release-please]
+    if: always() && (needs.release-please.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.t.outputs.tag }}
+    steps:
+      - id: t
+        env:
+          RP_TAG: ${{ needs.release-please.outputs.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          tag="${RP_TAG:-$INPUT_TAG}"
+          if ! echo "$tag" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$'; then
+            echo "::error::Tag inválido: '$tag'"; exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: build ${{ matrix.target }}
+    needs: [plan]
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest,    target: x86_64-unknown-linux-gnu,   archive: tar.gz }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu,  archive: tar.gz }
+          - { os: macos-15-intel,   target: x86_64-apple-darwin,        archive: tar.gz }
+          - { os: macos-latest,     target: aarch64-apple-darwin,       archive: tar.gz }
+          - { os: windows-latest,   target: x86_64-pc-windows-msvc,     archive: zip }
+          - { os: windows-11-arm,   target: aarch64-pc-windows-msvc,    archive: zip }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.tag }}
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+      - name: Build
+        run: cargo build --release --locked -p slowlog --target ${{ matrix.target }}
+      - name: Package
+        shell: bash
+        env:
+          TAG: ${{ needs.plan.outputs.tag }}
+          TARGET: ${{ matrix.target }}
+          ARCHIVE: ${{ matrix.archive }}
+        run: |
+          name="slowlog-${TAG}-${TARGET}"
+          mkdir -p "dist/${name}"
+          bin=slowlog; [ "$ARCHIVE" = zip ] && bin=slowlog.exe
+          cp "target/${TARGET}/release/${bin}" "dist/${name}/"
+          cp LICENSE README.md README.en.md "dist/${name}/"
+          cd dist
+          if [ "$ARCHIVE" = zip ]; then
+            7z a -tzip "${name}.zip" "${name}" > /dev/null
+          else
+            tar -czf "${name}.tar.gz" "${name}"
+          fi
+          # sha256sum no existe en macOS por defecto; shasum sí (y en Linux/Git Bash también).
+          shasum -a 256 "${name}.${ARCHIVE}" > "${name}.${ARCHIVE}.sha256"
+          cat "${name}.${ARCHIVE}.sha256"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: slowlog-${{ matrix.target }}
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
+            dist/*.sha256
+          if-no-files-found: error
+
+  publish:
+    name: attach binaries to the release
+    needs: [plan, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: slowlog-*
+          path: artifacts
+          merge-multiple: true
+      - name: Upload to the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.plan.outputs.tag }}
+        run: |
+          ls -l artifacts
+          cat artifacts/*.sha256 > artifacts/SHA256SUMS
+          gh release upload "$TAG" artifacts/* --clobber
