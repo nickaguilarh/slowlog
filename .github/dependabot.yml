@@ -11,3 +11,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # init, analyze y upload-sarif deben tener SIEMPRE la misma versión: se actualizan juntas.
+      codeql-action:
+        patterns: ["github/codeql-action*"]
