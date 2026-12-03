@@ -20,6 +20,14 @@ jobs:
           toolchain: stable
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+      - name: Same version for every github/codeql-action step
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          # init, analyze y upload-sarif de CodeQL deben usar exactamente el mismo SHA (si no, CodeQL falla en tiempo de ejecución).
+          shas=$(grep -rhoE 'github/codeql-action/[a-z-]+@[0-9a-f]{40}' .github/workflows | sed 's/.*@//' | sort -u)
+          echo "$shas"
+          [ "$(echo "$shas" | wc -l)" -eq 1 ] || { echo "::error::Las acciones github/codeql-action usan versiones distintas"; exit 1; }
       - name: Format
         run: cargo fmt --all --check
       - name: Clippy
