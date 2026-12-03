@@ -31,6 +31,11 @@ Diferencias y límites por plataforma:
   del terminal, que debe tenerla habilitada.
 - Las cifras de rendimiento de este documento son de un Mac de 14 núcleos; en otras máquinas variarán.
 
+## Releases
+
+Los binarios para Linux, macOS y Windows (x86_64 y ARM64) se publican en
+[Releases](../../releases) con release-please. Cómo se publica una versión: [`docs/RELEASING.md`](docs/RELEASING.md).
+
 ## Compilar
 
 ```sh

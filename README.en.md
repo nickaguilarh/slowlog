@@ -32,6 +32,11 @@ Differences and limits per platform:
   sequence is used, and it must be enabled.
 - The performance figures in this document come from a 14-core Mac; other machines will vary.
 
+## Releases
+
+Binaries for Linux, macOS and Windows (x86_64 and ARM64) are published on [Releases](../../releases) via
+release-please. How a version is cut: [`docs/RELEASING.md`](docs/RELEASING.md) (in Spanish).
+
 ## Build
 
 ```sh
