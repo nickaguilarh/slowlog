@@ -16,11 +16,11 @@ interactiva para filtrar, reordenar, hacer zoom en el tiempo y entrar al detalle
 | Plataforma | Estado |
 |---|---|
 | **macOS** (Apple Silicon) | Es donde se ha desarrollado, probado y medido todo (TUI en un pty real incluida). |
-| **Linux** (x86_64) | El código compila (`cargo check`, biblioteca, binario y pruebas del binario); **no se ha ejecutado**. |
-| **Windows** (MSVC y GNU) | Compila igual; **no se ha ejecutado**. |
+| **Linux** (x86_64) | La CI (`ubuntu-latest`) pasa formato, clippy y todas las pruebas. No se ha probado a mano. |
+| **Windows** (MSVC) | La CI (`windows-latest`) pasa formato, clippy y todas las pruebas. No se ha probado a mano. La variante GNU solo se ha comprobado que compila (`cargo check`), no se ha ejecutado. |
 
-Hay una CI en `.github/workflows/ci.yml` que compila, pasa clippy y ejecuta todas las pruebas en Linux, macOS y Windows:
-es la forma de confirmarlo (aún no se ha ejecutado). Requiere Rust **1.88 o superior**.
+La CI (`.github/workflows/ci.yml`) compila, pasa clippy y ejecuta todas las pruebas en Linux, macOS y Windows, y además
+compila todo con Rust 1.88 para garantizar la versión mínima. Requiere Rust **1.88 o superior**.
 
 Diferencias y límites por plataforma:
 
