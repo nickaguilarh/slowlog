@@ -16,11 +16,11 @@ filter, re-sort, zoom in time and drill into details **without re-reading the fi
 | Platform | Status |
 |---|---|
 | **macOS** (Apple Silicon) | Where everything was developed, tested and measured (TUI in a real pty included). |
-| **Linux** (x86_64) | The code compiles (`cargo check`, library, binary and the binary's tests); **it has not been run**. |
-| **Windows** (MSVC and GNU) | Compiles the same way; **it has not been run**. |
+| **Linux** (x86_64) | CI (`ubuntu-latest`) passes formatting, clippy and all the tests. Not tried by hand. |
+| **Windows** (MSVC) | CI (`windows-latest`) passes formatting, clippy and all the tests. Not tried by hand. The GNU variant was only checked to compile (`cargo check`), not run. |
 
-A CI in `.github/workflows/ci.yml` builds, runs clippy and runs all the tests on Linux, macOS and Windows: that is the
-way to confirm it (it has not run yet). It requires Rust **1.88 or newer**.
+The CI (`.github/workflows/ci.yml`) builds, runs clippy and runs all the tests on Linux, macOS and Windows, and also
+builds everything with Rust 1.88 to guarantee the minimum version. It requires Rust **1.88 or newer**.
 
 Differences and limits per platform:
 
