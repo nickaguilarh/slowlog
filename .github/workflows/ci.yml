@@ -26,13 +26,16 @@ jobs:
         run: |
           # Cada action debe usar el mismo SHA en todos los workflows. Para github/codeql-action es obligatorio:
           # init, analyze y upload-sarif con versiones distintas hacen fallar CodeQL en tiempo de ejecución.
+          # Solo cuentan las líneas reales `uses: <repo>[/ruta]@<sha de 40 hex>` (no los comentarios ni este script).
+          pins=$(grep -rhE '^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_./-]+)?@[0-9a-f]{40}' .github/workflows \
+                 | sed -E 's|^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]+([^/]+/[^/@]+)[^@]*@([0-9a-f]{40}).*|\2 \3|' | sort -u)
+          echo "$pins"
           bad=0
-          while read -r repo; do
-            shas=$(grep -rhoE "uses: ${repo}(/[A-Za-z0-9_./-]+)?@[0-9a-f]{40}" .github/workflows | sed 's/.*@//' | sort -u)
-            if [ "$(echo "$shas" | wc -l)" -ne 1 ]; then
-              echo "::error::${repo} usa versiones distintas: $(echo "$shas" | tr '\n' ' ')"; bad=1
+          for repo in $(echo "$pins" | cut -d' ' -f1 | sort -u); do
+            if [ "$(echo "$pins" | grep -c "^${repo} ")" -ne 1 ]; then
+              echo "::error::${repo} usa versiones distintas: $(echo "$pins" | grep "^${repo} " | cut -d' ' -f2 | tr '\n' ' ')"; bad=1
             fi
-          done < <(grep -rhoE "uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+" .github/workflows | sed 's/uses: //' | sort -u)
+          done
           exit $bad
       - name: Pinned SHAs match their version comment
         if: runner.os == 'Linux'
@@ -47,8 +50,8 @@ jobs:
             if [ "$real" != "$sha" ]; then
               echo "::error::${repo}@${sha} dice ${tag}, pero ${tag} es ${real}"; bad=1
             fi
-          done < <(grep -rhoE "uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_./-]+)?@[0-9a-f]{40} # v[0-9]+\.[0-9]+\.[0-9]+" .github/workflows \
-                   | sed -E 's|uses: ([^/]+/[^/@]+)[^@]*@([0-9a-f]{40}) # (.*)|\1 \2 \3|' | sort -u)
+          done < <(grep -rhE '^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]+[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_./-]+)?@[0-9a-f]{40} # v[0-9]+\.[0-9]+\.[0-9]+' .github/workflows \
+                   | sed -E 's|^[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]+([^/]+/[^/@]+)[^@]*@([0-9a-f]{40}) # (.*)|\2 \3 \4|' | sort -u || true)
           exit $bad
       - name: Format
         run: cargo fmt --all --check
